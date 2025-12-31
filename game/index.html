@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dare Wheel Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@900&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; }
+
+        .wheel-container {
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));
+        }
+
+        #wheel {
+            transition: transform 4s cubic-bezier(0.15, 0, 0.15, 1);
+            transform-origin: center;
+        }
+
+        .diamond-pointer {
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+        }
+
+        /* Tooltip style for rules */
+        .rule-card {
+            display: none;
+            position: absolute;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            background: white;
+            color: #333;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            z-index: 50;
+        }
+
+        .show-rules:hover .rule-card {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-[#d35b34] min-h-screen flex items-center justify-center p-4">
+
+    <div class="flex flex-col items-center max-w-lg w-full">
+        <h1 class="text-white text-4xl font-black tracking-tighter mb-8 italic">
+            🎯 DARE WHEEL
+        </h1>
+
+        <div class="relative wheel-container">
+            <div class="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-10 bg-white z-30 diamond-pointer shadow-xl"></div>
+            
+            <svg id="wheel" width="380" height="380" viewBox="0 0 100 100">
+                <path d="M 50 50 L 50 0 A 50 50 0 0 1 93.3 25 Z" fill="#ff5e5e" />
+                <path d="M 50 50 L 93.3 25 A 50 50 0 0 1 93.3 75 Z" fill="#2b82c9" />
+                <path d="M 50 50 L 93.3 75 A 50 50 0 0 1 50 100 Z" fill="#9acd32" />
+                <path d="M 50 50 L 50 100 A 50 50 0 0 1 6.7 75 Z" fill="#624a8e" />
+                <path d="M 50 50 L 6.7 75 A 50 50 0 0 1 6.7 25 Z" fill="#ffcc33" />
+                <path d="M 50 50 L 6.7 25 A 50 50 0 0 1 50 0 Z" fill="#e64a19" />
+
+                <g font-size="3" font-weight="bold" fill="white" text-anchor="middle">
+                    <text transform="rotate(30, 50, 50) translate(0, -35)">FUNNY PIC</text>
+                    <text transform="rotate(90, 50, 50) translate(0, -35)">PHONE SPEECH</text>
+                    <text transform="rotate(150, 50, 50) translate(0, -35)">MUMMY</text>
+                    <text transform="rotate(210, 50, 50) translate(0, -35)">SOAP SELLER</text>
+                    <text transform="rotate(270, 50, 50) translate(0, -35)">20 PUSHUPS</text>
+                    <text transform="rotate(330, 50, 50) translate(0, -35)">THIS OR THAT</text>
+                </g>
+
+                <circle cx="50" cy="50" r="5" fill="white" />
+                <circle cx="50" cy="50" r="45" fill="none" stroke="white" stroke-width="2" />
+            </svg>
+        </div>
+
+        <div class="relative show-rules mt-8 group cursor-help">
+            <div id="result" class="bg-white/10 px-6 py-2 rounded-lg text-white text-xl font-bold min-h-[3rem] flex items-center border border-white/20">
+                Click Spin to start!
+            </div>
+            
+            <div id="ruleCard" class="rule-card animate-bounce">
+                <p class="text-xs font-black uppercase text-gray-400 mb-1">How to complete:</p>
+                <p id="ruleText" class="text-sm leading-snug text-gray-800">Spin the wheel to see your challenge rules here!</p>
+            </div>
+        </div>
+
+        <button onclick="spin()" id="spinBtn" class="mt-8 bg-white text-[#d35b34] px-12 py-4 rounded-full text-2xl font-black shadow-2xl hover:scale-105 transition-all active:scale-95 uppercase">
+            Spin to Dare
+        </button>
+    </div>
+
+    <script>
+        let currentRotation = 0;
+        const dares = [
+            { 
+                title: "Upload funny pic", 
+                rule: "Upload a funny pic on social media. The person right next to you  will decide the photo and the caption!" 
+            },
+            { 
+                title: "This or That", 
+                rule: "Give a single answer to a This or That question asked by the person to your right." 
+            },
+            { 
+                title: "20 Pushups", 
+                rule: "Do 20 push ups or an exercise of the members' choice immediately." 
+            },
+            { 
+                title: "Soap Seller", 
+                rule: "Act as if you are selling perfume/shampoo/soap. Shoot a video and upload it later!" 
+            },
+            { 
+                title: "Mummy Challenge", 
+                rule: "Have members wrap you in newspaper or toilet paper until your next round comes again." 
+            },
+            { 
+                title: "Phone Speech", 
+                rule: "Call the 11th person on your call history. Wish them Happy New Year and give a speech on a topic chosen by the person to your left." 
+            }
+        ];
+
+        function spin() {
+            const wheel = document.getElementById('wheel');
+            const btn = document.getElementById('spinBtn');
+            const result = document.getElementById('result');
+            const ruleText = document.getElementById('ruleText');
+            
+            btn.disabled = true;
+            result.innerText = "Spinning...";
+            
+            const extraSpins = 1800; // 5 full rotations
+            const randomDegree = Math.floor(Math.random() * 360);
+            currentRotation += (extraSpins + randomDegree);
+
+            wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+            setTimeout(() => {
+                const actualAngle = (currentRotation % 360);
+                // Math logic: index based on segments
+                const index = Math.floor(actualAngle / 60) % 6;
+                const winner = dares[index];
+                
+                result.innerHTML = `🎯 ${winner.title} <span class="ml-2 text-xs opacity-50 underline">(Hover for rules)</span>`;
+                ruleText.innerText = winner.rule;
+                btn.disabled = false;
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
